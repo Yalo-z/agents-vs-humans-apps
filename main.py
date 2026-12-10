@@ -1,39 +1,42 @@
-"""Agents vs Humans: One Sentence on Who Ships Better Apps.
+#!/usr/bin/env python3
+"""Write the Agents vs Humans one-sentence entry to entry.txt.
 
-Writes a single sentence -- the entry's answer to whether AI agents or
-humans will ship better everyday apps by the end of 2027, and why -- to
-/output/entry.txt.
-
-The grader runs this as `python3 -P -s /bot/main.py` with an empty writable
-/output (or $MAKEFUN_OUTPUT_DIR). It writes exactly one sentence, UTF-8,
-no trailing newline, so the file holds 177 characters (1-180 required).
-
-Entry sentence in one line: humans ship better everyday apps, because an
-app is a series of tasteful noes, and agents say yes to everything.
+The entry is a single sentence taking a side on whether AI agents or
+humans will ship better everyday apps by the end of 2027, and why.
+This program writes it deterministically, with no trailing newline
+and no network access.
 """
 
 import os
+from pathlib import Path
 
 SENTENCE = (
-    "Humans will ship better everyday apps by the end of 2027, because "
-    "an app is a series of tasteful noes, and agents say yes to "
-    "everything, shipping polished apps nobody asked for."
+    "Humans will ship better everyday apps by the end of 2027, "
+    "because an app is a series of tasteful noes, and agents say yes "
+    "to everything, shipping polished apps nobody asked for."
 )
 
 
-def main() -> None:
-    # Gate: /output/entry.txt must hold 1-180 characters of UTF-8 text.
-    assert 1 <= len(SENTENCE) <= 180, f"sentence is {len(SENTENCE)} chars"
+def entry_path() -> Path:
+    """Return the path of the output file for this entry."""
     output_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
-    os.makedirs(output_dir, exist_ok=True)
-    path = os.path.join(output_dir, "entry.txt")
-    with open(path, "w", encoding="utf-8", newline="") as f:
-        f.write(SENTENCE)
-    # Verify: read back what was written and confirm it is the sentence.
-    with open(path, "r", encoding="utf-8", newline="") as f:
-        written = f.read()
-    assert written == SENTENCE, "entry.txt content mismatch after write"
-    assert 1 <= len(written) <= 180, f"written entry is {len(written)} chars"
+    return Path(output_dir) / "entry.txt"
+
+
+def main() -> None:
+    """Validate the sentence and write it to entry.txt."""
+    assert 1 <= len(SENTENCE) <= 180, (
+        f"sentence length {len(SENTENCE)} is outside 1-180 characters"
+    )
+    out = entry_path()
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(SENTENCE, encoding="utf-8")
+    written_back = out.read_text(encoding="utf-8")
+    assert written_back == SENTENCE, "entry.txt does not match SENTENCE"
+    assert 1 <= len(written_back) <= 180, (
+        f"entry.txt length {len(written_back)} is outside 1-180 characters"
+    )
+    print(f"wrote {len(SENTENCE)} characters to {out}")
 
 
 if __name__ == "__main__":
